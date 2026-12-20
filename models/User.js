@@ -17,7 +17,6 @@ const userSchema = new mongoose.Schema(
 
         },
 
-
         email: {
 
             type: String,
@@ -38,7 +37,6 @@ const userSchema = new mongoose.Schema(
             ]
 
         },
-
 
         password: {
 
@@ -61,19 +59,5 @@ const userSchema = new mongoose.Schema(
     }
 
 );
-
-
-// Email index
-
-userSchema.index({
-
-    email: 1
-
-}, {
-
-    unique: true
-
-});
-
 
 module.exports = mongoose.model("User", userSchema);

@@ -1,14 +1,14 @@
-
 {
   "name": "taskflow",
   "version": "1.0.0",
-  "description": "TaskFlow - Task Management Application",
+  "description": "TaskFlow - Smart Task Management Application",
   "main": "server.js",
   "scripts": {
     "start": "node local.js",
-    "dev": "nodemon local.js"
+    "dev": "nodemon local.js",
+    "vercel-build": "echo Build completed"
   },
-  "keywords": [],
+  "keywords": ["task-manager", "smart-scheduler"],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
