@@ -3,6 +3,7 @@ require("dotenv").config();
 
 const express = require("express");
 const mongoose = require("mongoose");
+const path = require("path");
 
 const authMiddleware = require("./middleware/authMiddleware");
 
@@ -12,11 +13,17 @@ const notificationRoutes = require("./routes/notifications");
 
 const app = express();
 
-// Middleware
+// ===============================
+// MIDDLEWARE
+// ===============================
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// MongoDB connection cache
+// ===============================
+// DATABASE CONNECTION
+// ===============================
+
 let dbConnection = null;
 
 async function connectDB() {
@@ -25,7 +32,7 @@ async function connectDB() {
     }
 
     if (!process.env.MONGO_URL) {
-        throw new Error("MONGO_URL is not configured");
+        throw new Error("MONGO_URL environment variable is missing");
     }
 
     if (!dbConnection) {
@@ -39,35 +46,61 @@ async function connectDB() {
     await dbConnection;
 }
 
-// Database middleware for API routes
+// ===============================
+// API HEALTH CHECK
+// ===============================
+
+app.get("/api/health", (req, res) => {
+    res.status(200).json({
+        success: true,
+        message: "TaskFlow API is running"
+    });
+});
+
+// ===============================
+// DATABASE MIDDLEWARE
+// ===============================
+
 app.use("/api", async (req, res, next) => {
     try {
         await connectDB();
         next();
     } catch (error) {
-        console.error("Database Error:", error);
+        console.error("MongoDB Error:", error.message);
 
-        res.status(500).json({
+        res.status(503).json({
             success: false,
             message: "Database connection failed"
         });
     }
 });
 
-// Authentication routes
+// ===============================
+// AUTHENTICATION ROUTES
+// ===============================
+
 app.use("/api/auth", authRoutes);
 
-// Protected routes
+// ===============================
+// PROTECTED ROUTES
+// ===============================
+
 app.use("/api/tasks", authMiddleware, taskRoutes);
 
 app.use("/api/notifications", authMiddleware, notificationRoutes);
 
-// Home page
+// ===============================
+// FRONTEND ROUTE
+// ===============================
+
 app.get("/", (req, res) => {
     res.redirect("/login.html");
 });
 
-// 404 handler
+// ===============================
+// 404 HANDLER
+// ===============================
+
 app.use((req, res) => {
     res.status(404).json({
         success: false,
@@ -75,5 +108,25 @@ app.use((req, res) => {
     });
 });
 
-// Export Express app for Vercel
+// ===============================
+// GLOBAL ERROR HANDLER
+// ===============================
+
+app.use((error, req, res, next) => {
+    console.error("Application Error:", error);
+
+    if (res.headersSent) {
+        return next(error);
+    }
+
+    res.status(500).json({
+        success: false,
+        message: "Internal server error"
+    });
+});
+
+// ===============================
+// EXPORT APP FOR VERCEL
+// ===============================
+
 module.exports = app;

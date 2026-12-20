@@ -3,6 +3,7 @@ require("dotenv").config();
 
 const mongoose = require("mongoose");
 const app = require("./server");
+
 const startDeadlineCron = require("./services/deadlineCron");
 
 const PORT = process.env.PORT || 8080;
@@ -16,7 +17,7 @@ async function startServer() {
         startDeadlineCron();
 
         app.listen(PORT, () => {
-            console.log(`Server running at http://localhost:${PORT}`);
+            console.log(`TaskFlow running at http://localhost:${PORT}`);
         });
 
     } catch (error) {
