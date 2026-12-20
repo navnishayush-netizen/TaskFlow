@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>TaskFlow | Smart Productivity</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+
+    <!-- Authentication Protection -->
+    <script>
+        if (!localStorage.getItem("taskflowToken")) {
+            window.location.replace("/login.html");
+        }
+    </script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <!-- Sidebar -->
+
+        <aside class="sidebar">
+
+            <h2 class="logo">TaskFlow.</h2>
+
+            <nav>
+
+                <p class="nav-heading">MENU</p>
+
+                <a href="#" class="active">Dashboard</a>
+                <a href="#tasks">My Tasks</a>
+                <a href="#deadlines">Upcoming Deadlines</a>
+                <a href="#categories">Categories</a>
+
+                <p class="nav-heading">PRODUCTIVITY</p>
+
+                <a href="#analytics">Analytics</a>
+                <a href="#scheduler">Smart Scheduler</a>
+                <a href="#">Settings</a>
+
+            </nav>
+
+            <div class="sidebar-bottom">
+
+                <p>Stay consistent.</p>
+                <small>Small steps every day!</small>
+
+            </div>
+
+        </aside>
+
+
+        <!-- Main Content -->
+
+        <main class="main-content">
+
+            <!-- Topbar -->
+
+            <header class="topbar">
+
+                <div>
+                    <h1>Dashboard</h1>
+                    <p>Track your goals and stay productive.</p>
+                </div>
+
+                <div class="user-profile">
+
+                    <div>
+                        <h3 id="userName">Welcome!</h3>
+                        <p id="userEmail"></p>
+                    </div>
+
+                    <button id="logoutBtn" type="button">
+                        Logout
+                    </button>
+
+                </div>
+
+            </header>
+
+
+            <!-- Welcome Section -->
+
+            <section class="welcome">
+
+                <div>
+                    <h2>Welcome back! 👋</h2>
+                    <p>Let's make today productive.</p>
+                </div>
+
+                <button class="add-btn" id="addTaskBtn">
+                    + Add New Task
+                </button>
+
+            </section>
+
+
+            <!-- Statistics -->
+
+            <section class="stats-grid">
+
+                <div class="stat-card">
+
+                    <p>Total Tasks</p>
+
+                    <h2>0</h2>
+
+                    <small>All your tasks</small>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <p>Completed</p>
+
+                    <h2>0</h2>
+
+                    <small>Completed tasks</small>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <p>In Progress</p>
+
+                    <h2>0</h2>
+
+                    <small>Currently working</small>
+
+                </div>
+
+
+                <div class="stat-card">
+
+                    <p>Overdue</p>
+
+                    <h2>0</h2>
+
+                    <small>Needs attention</small>
+
+                </div>
+
+            </section>
+
+
+            <!-- Content Grid -->
+
+            <section class="content-grid">
+
+
+                <!-- Tasks Section -->
+
+                <div class="panel tasks-panel" id="tasks">
+
+                    <div class="panel-header">
+
+                        <h3>My Tasks</h3>
+
+                        <button class="add-btn" id="addTaskBtn2" type="button">
+                            + Add Task
+                        </button>
+
+                    </div>
+
+                    <!-- Tasks will be loaded dynamically using JavaScript -->
+
+                    <div id="taskList">
+
+                        <p class="empty-message">
+                            Loading your tasks...
+                        </p>
+
+                    </div>
+
+                </div>
+
+
+                <!-- Upcoming Deadlines -->
+
+                <div class="panel deadlines-panel" id="deadlines">
+
+                    <div class="panel-header">
+
+                        <h3>Upcoming Deadlines</h3>
+
+                    </div>
+
+                    <div id="deadlineList">
+
+                        <p>No upcoming deadlines.</p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- Productivity Chart -->
+
+            <section class="panel chart-panel" id="analytics">
+
+                <div class="panel-header">
+
+                    <h3>Weekly Productivity</h3>
+
+                    <span>This Week</span>
+
+                </div>
+
+                <div class="chart-container">
+
+                    <canvas id="productivityChart"></canvas>
+
+                </div>
+
+            </section>
+
+
+            <!-- Smart Scheduler Section -->
+
+            <section class="panel" id="scheduler">
+
+                <div class="panel-header">
+
+                    <h3>Smart Scheduler</h3>
+
+                </div>
+
+                <p>
+                    TaskFlow automatically estimates your remaining work
+                    and projects revised deadlines based on your progress.
+                </p>
+
+            </section>
+
+
+            <!-- Categories Section -->
+
+            <section class="panel" id="categories">
+
+                <div class="panel-header">
+
+                    <h3>Categories</h3>
+
+                </div>
+
+                <p>
+                    Organize your tasks by category and manage your work efficiently.
+                </p>
+
+            </section>
+
+
+            <!-- Add / Edit Task Modal -->
+
+            <div class="modal" id="taskModal">
+
+                <div class="modal-content">
+
+                    <div class="modal-header">
+
+                        <h2 id="modalTitle">Add New Task</h2>
+
+                        <button type="button" id="closeModal">
+                            ✕
+                        </button>
+
+                    </div>
+
+
+                    <form id="taskForm">
+
+                        <label>Task Title *</label>
+
+                        <input
+                            type="text"
+                            id="title"
+                            placeholder="Enter task title"
+                            required
+                        >
+
+
+                        <label>Description</label>
+
+                        <textarea
+                            id="description"
+                            placeholder="Describe your task"
+                        ></textarea>
+
+
+                        <label>Category *</label>
+
+                        <select id="category" required>
+
+                            <option value="DSA">DSA</option>
+                            <option value="Java">Java</option>
+                            <option value="Web Development">Web Development</option>
+                            <option value="College">College</option>
+                            <option value="Projects">Projects</option>
+                            <option value="Personal">Personal</option>
+                            <option value="Other">Other</option>
+
+                        </select>
+
+
+                        <div class="form-row">
+
+                            <div>
+
+                                <label>Start Date *</label>
+
+                                <input
+                                    type="date"
+                                    id="startDate"
+                                    required
+                                >
+
+                            </div>
+
+
+                            <div>
+
+                                <label>Deadline *</label>
+
+                                <input
+                                    type="date"
+                                    id="deadline"
+                                    required
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <div class="form-row">
+
+                            <div>
+
+                                <label>Estimated Days *</label>
+
+                                <input
+                                    type="number"
+                                    id="estimatedDays"
+                                    min="1"
+                                    required
+                                >
+
+                            </div>
+
+
+                            <div>
+
+                                <label>Daily Working Hours</label>
+
+                                <input
+                                    type="number"
+                                    id="dailyHours"
+                                    min="0.5"
+                                    max="24"
+                                    step="0.5"
+                                    value="1"
+                                >
+
+                            </div>
+
+                        </div>
+
+
+                        <label>Daily Target</label>
+
+                        <input
+                            type="text"
+                            id="dailyTarget"
+                            placeholder="Example: 2 lectures daily"
+                        >
+
+
+                        <label>Total Work Units *</label>
+
+                        <input
+                            type="number"
+                            id="totalWork"
+                            min="1"
+                            placeholder="Example: 40"
+                            required
+                        >
+
+
+                        <label>Unit Name</label>
+
+                        <input
+                            type="text"
+                            id="unitName"
+                            placeholder="Example: Lectures, Questions, Chapters"
+                            value="Tasks"
+                        >
+
+
+                        <label>Priority</label>
+
+                        <select id="priority">
+
+                            <option value="Low">Low</option>
+                            <option value="Medium" selected>Medium</option>
+                            <option value="High">High</option>
+
+                        </select>
+
+
+                        <button
+                            type="submit"
+                            class="add-btn"
+                            id="saveTaskBtn"
+                        >
+                            Save Task
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+
+    <!-- Notifications Button -->
+
+    <button id="notificationBtn" type="button">
+
+        🔔 Notifications
+
+        <span id="notificationCount">0</span>
+
+    </button>
+
+
+    <!-- Notifications Panel -->
+
+    <div id="notificationPanel" style="display:none;">
+
+        <h3>Notifications</h3>
+
+        <div id="notificationList"></div>
+
+    </div>
+
+
+    <!-- JavaScript Files -->
+
+    <script src="/js/auth.js"></script>
+    <script src="/js/script.js"></script>
+
+</body>
+
+</html>
