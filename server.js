@@ -1,30 +1,79 @@
 
 require("dotenv").config();
 
+const express = require("express");
 const mongoose = require("mongoose");
-const app = require("./app");
-const startDeadlineCron = require("./services/deadlineCron");
 
-const PORT = process.env.PORT || 8080;
+const authMiddleware = require("./middleware/authMiddleware");
 
-async function startServer() {
-    try {
-        await mongoose.connect(process.env.MONGO_URL);
+const authRoutes = require("./routes/auth");
+const taskRoutes = require("./routes/tasks");
+const notificationRoutes = require("./routes/notifications");
 
-        console.log("MongoDB Connected Successfully");
+const app = express();
 
-        startDeadlineCron();
+// Middleware
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-        console.log("Deadline Cron Started");
+// MongoDB connection cache
+let dbConnection = null;
 
-        app.listen(PORT, () => {
-            console.log(`Server running on port ${PORT}`);
-        });
-
-    } catch (error) {
-        console.error("Server startup failed:", error.message);
-        process.exit(1);
+async function connectDB() {
+    if (mongoose.connection.readyState === 1) {
+        return;
     }
+
+    if (!process.env.MONGO_URL) {
+        throw new Error("MONGO_URL is not configured");
+    }
+
+    if (!dbConnection) {
+        dbConnection = mongoose.connect(process.env.MONGO_URL)
+            .catch((error) => {
+                dbConnection = null;
+                throw error;
+            });
+    }
+
+    await dbConnection;
 }
 
-startServer();
+// Database middleware for API routes
+app.use("/api", async (req, res, next) => {
+    try {
+        await connectDB();
+        next();
+    } catch (error) {
+        console.error("Database Error:", error);
+
+        res.status(500).json({
+            success: false,
+            message: "Database connection failed"
+        });
+    }
+});
+
+// Authentication routes
+app.use("/api/auth", authRoutes);
+
+// Protected routes
+app.use("/api/tasks", authMiddleware, taskRoutes);
+
+app.use("/api/notifications", authMiddleware, notificationRoutes);
+
+// Home page
+app.get("/", (req, res) => {
+    res.redirect("/login.html");
+});
+
+// 404 handler
+app.use((req, res) => {
+    res.status(404).json({
+        success: false,
+        message: "Route not found"
+    });
+});
+
+// Export Express app for Vercel
+module.exports = app;
